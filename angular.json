@@ -91,12 +91,20 @@
               }
             ],
             "styles": [
-              "src/styles.scss"
+              "src/styles/fonts.css",
+              "src/styles/globals.css",
+              "src/styles/index.css",
+              "src/styles/tailwind.css",
+              "src/styles/theme.css",
+              "src/styles/styles.scss"
             ],
             "scripts": []
           }
         }
       }
     }
+  },
+  "cli": {
+    "analytics": false
   }
 }
