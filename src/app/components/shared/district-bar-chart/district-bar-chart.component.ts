@@ -1,11 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-district-bar-chart',
-  imports: [],
-  templateUrl: './district-bar-chart.component.html',
-  styleUrl: './district-bar-chart.component.scss'
+  standalone: true,
+  imports: [CommonModule],
+  template: `<div>District Bar Chart placeholder</div>`
 })
 export class DistrictBarChartComponent {
-
+  @Input() data: any[] = []; // <- esto permite [data]="districtData"
 }

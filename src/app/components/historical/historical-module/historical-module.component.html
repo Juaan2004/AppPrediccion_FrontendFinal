@@ -1,1 +1,215 @@
-<p>historical-module works!</p>
+<section class="historical-page">
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Módulo histórico</span>
+      <h1>Información histórica de residuos sólidos</h1>
+      <p>
+        Consulta la evolución histórica de residuos, GPC promedio y composición de materiales
+        para Lima Provincia.
+      </p>
+    </div>
+
+<div class="status-message loading" *ngIf="loading">
+  Cargando información histórica desde la base de datos...
+</div>
+
+<div class="status-message error" *ngIf="errorMessage">
+  {{ errorMessage }}
+</div>
+
+    <span class="demo-badge">Datos desde backend</span>
+  </div>
+
+  <div class="filter-card">
+    <div class="filter-title">
+      <div class="filter-icon">🔎</div>
+
+      <div>
+        <h2>Filtro de análisis</h2>
+        <p>Selecciona el distrito y el año inicial para consultar la información histórica.</p>
+      </div>
+    </div>
+
+    <div class="filter-grid">
+      <div class="field">
+        <label>Distrito</label>
+
+        <select [(ngModel)]="selectedDistrict">
+          <option *ngFor="let district of districts" [value]="district">
+            {{ district }}
+          </option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Año inicial</label>
+
+        <select [(ngModel)]="selectedStartYear">
+          <option *ngFor="let year of years" [value]="year">
+            {{ year }}
+          </option>
+        </select>
+      </div>
+
+      <button type="button" (click)="generateAnalysis()">
+        Generar análisis
+      </button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <article class="kpi-card" *ngFor="let kpi of kpis" [class]="kpi.type">
+      <div class="kpi-icon">{{ kpi.icon }}</div>
+
+      <div>
+        <h3>{{ kpi.title }}</h3>
+        <strong>{{ kpi.value }}</strong>
+        <p>{{ kpi.detail }}</p>
+      </div>
+    </article>
+  </div>
+
+  <div class="content-grid">
+
+    <article class="panel-card wide">
+      <div class="card-header">
+        <div>
+          <h2>Evolución anual de residuos</h2>
+          <p>Valores expresados en miles de toneladas.</p>
+        </div>
+
+        <span>{{ selectedStartYear }} - 2024</span>
+      </div>
+
+      <div class="bar-chart">
+        <div
+          class="bar-item"
+          *ngFor="let item of filteredTrendData"
+        >
+          <div class="bar-value">{{ formatCompact(item.total) }}</div>
+
+          <div
+            class="bar"
+            [style.height.%]="(item.total / maxTrendValue) * 100"
+          ></div>
+
+          <div class="bar-label">{{ item.year }}</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel-card">
+      <div class="card-header">
+        <div>
+          <h2>Composición por materiales</h2>
+          <p>Distribución porcentual referencial.</p>
+        </div>
+      </div>
+
+      <div class="material-list">
+        <div class="material-row" *ngFor="let material of materialData">
+          <div class="material-info">
+            <span>{{ material.name }}</span>
+            <strong>{{ material.value }}%</strong>
+          </div>
+
+          <div class="material-track">
+            <div
+              class="material-fill"
+              [style.width.%]="material.value"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <div class="content-grid">
+
+    <article class="panel-card">
+      <div class="card-header">
+        <div>
+          <h2>Ranking de distritos</h2>
+          <p>Distritos con mayor generación anual.</p>
+        </div>
+      </div>
+
+      <div class="ranking-list">
+        <div class="ranking-row" *ngFor="let row of rankingData; let i = index">
+          <div class="rank-number">{{ i + 1 }}</div>
+
+          <div class="rank-info">
+            <strong>{{ row.district }}</strong>
+            <div class="rank-track">
+              <div
+                class="rank-fill"
+                [style.width.%]="(row.total / maxRankingValue) * 100"
+              ></div>
+            </div>
+          </div>
+
+          <span>{{ formatCompact(row.total) }} t</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel-card insight-card">
+      <div class="insight-icon">📌</div>
+
+      <h2>Lectura general</h2>
+
+      <p>
+        La información histórica permite identificar distritos con mayor generación de residuos,
+        variaciones anuales y composición de materiales. Esta base sirve como entrada para el
+        análisis predictivo del sistema EcoPredict.
+      </p>
+
+      <div class="insight-note">
+        Los valores mostrados son demostrativos hasta conectar el módulo con la base de datos real.
+      </div>
+    </article>
+
+  </div>
+
+  <article class="panel-card table-card">
+    <div class="card-header">
+      <div>
+        <h2>Tabla histórica resumida</h2>
+        <p>Información histórica por distrito y año.</p>
+      </div>
+
+      <button class="secondary-btn" type="button">
+        Exportar
+      </button>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Distrito</th>
+            <th>Año</th>
+            <th>Total</th>
+            <th>Reciclables</th>
+            <th>No reciclables</th>
+            <th>GPC</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of tableRows">
+            <td>{{ row.district }}</td>
+            <td>{{ row.year }}</td>
+            <td>{{ formatCompact(row.total) }} t</td>
+            <td>{{ formatCompact(row.recyclable) }} t</td>
+            <td>{{ formatCompact(row.nonRecyclable) }} t</td>
+            <td>{{ row.gpc }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+</section>

@@ -1,0 +1,29 @@
+.card {
+  background: var(--card);
+  padding: 15px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.kpi {
+  background: #f3f4f6;
+  padding: 10px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.chart {
+  height: 200px;
+  background: #eef2ff;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

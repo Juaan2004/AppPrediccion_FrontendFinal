@@ -1,1 +1,302 @@
-<p>admin-panel works!</p>
+<section class="admin-page">
+
+  <div class="admin-hero">
+    <div class="hero-icon">🛠️</div>
+
+    <div>
+      <span class="eyebrow">Solo administrador</span>
+      <h1>Herramientas administrativas</h1>
+      <p>
+        Gestiona usuarios, revisa el estado del modelo activo y monitorea acciones
+        realizadas dentro del sistema EcoPredict.
+      </p>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+
+    <article class="summary-card">
+      <div class="summary-icon blue">👥</div>
+
+      <div>
+        <span>Total usuarios</span>
+        <strong>{{ totalUsers }}</strong>
+        <p>usuarios registrados</p>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-icon green">✅</div>
+
+      <div>
+        <span>Usuarios activos</span>
+        <strong>{{ activeUsers }}</strong>
+        <p>con acceso habilitado</p>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-icon orange">🧑‍💼</div>
+
+      <div>
+        <span>Administradores</span>
+        <strong>{{ adminUsers }}</strong>
+        <p>usuarios con rol ADMIN</p>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-icon purple">🧠</div>
+
+      <div>
+        <span>Modelo activo</span>
+        <strong>XGBoost</strong>
+        <p>modelo predictivo principal</p>
+      </div>
+    </article>
+
+  </div>
+
+  <div class="admin-grid">
+
+    <article class="panel-card register-card">
+      <div class="card-header">
+        <div>
+          <h2>Registrar usuario</h2>
+          <p>Crea accesos para usuarios del sistema.</p>
+        </div>
+
+        <span class="demo-badge">Conectado a API</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Nombre</label>
+          <input type="text" [(ngModel)]="nombre" placeholder="Ej: Juan" />
+        </div>
+
+        <div class="field">
+          <label>Apellido</label>
+          <input type="text" [(ngModel)]="apellido" placeholder="Ej: Pérez" />
+        </div>
+
+        <div class="field full">
+          <label>Correo</label>
+          <input type="email" [(ngModel)]="correo" placeholder="usuario&#64;ecopredict.com" />
+        </div>
+
+        <div class="field">
+          <label>Contraseña</label>
+          <input
+            type="password"
+            [(ngModel)]="contrasena"
+            placeholder="Mínimo 8 caracteres"
+          />
+        </div>
+
+        <div class="field">
+          <label>Rol</label>
+
+          <select [(ngModel)]="rol">
+            <option value="USER">USER</option>
+            <option value="ADMIN">ADMIN</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="password-note">
+        La contraseña debe tener mayúscula, minúscula, número y símbolo.
+      </p>
+
+      <div class="success-box" *ngIf="successMessage">
+        {{ successMessage }}
+      </div>
+
+      <div class="error-box" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <button
+        type="button"
+        class="primary-btn"
+        (click)="registerUser()"
+        [disabled]="loadingRegister"
+      >
+        {{ loadingRegister ? 'Registrando...' : 'Registrar usuario' }}
+      </button>
+    </article>
+
+    <article class="panel-card model-card">
+      <div class="model-header">
+        <div class="model-icon">🧠</div>
+
+        <div>
+          <h2>Modelo activo</h2>
+          <p>Configuración principal de predicción.</p>
+        </div>
+      </div>
+
+      <div class="model-body">
+        <div class="model-name">
+          <span>Algoritmo principal</span>
+          <strong>XGBoost</strong>
+        </div>
+
+        <div class="model-status">
+          <span class="status-dot"></span>
+          Estado operativo
+        </div>
+
+        <div class="metric-list">
+          <div>
+            <span>R²</span>
+            <strong>0.9851</strong>
+          </div>
+
+          <div>
+            <span>RMSE</span>
+            <strong>7,503.37</strong>
+          </div>
+
+          <div>
+            <span>MAE</span>
+            <strong>4,209.25</strong>
+          </div>
+        </div>
+
+        <p class="model-note">
+          XGBoost se mantiene como modelo principal del sistema. Otros algoritmos pueden
+          mostrarse solo como comparación académica, no como modelo activo.
+        </p>
+      </div>
+    </article>
+
+  </div>
+
+  <article class="panel-card table-card">
+    <div class="card-header table-header">
+      <div>
+        <h2>Usuarios del sistema</h2>
+        <p>Listado de usuarios registrados en la aplicación.</p>
+      </div>
+
+      <div class="filter-role">
+        <label>Filtrar rol</label>
+
+        <select [(ngModel)]="roleFilter">
+          <option>Todos</option>
+          <option>ADMIN</option>
+          <option>USER</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="loading-box" *ngIf="loadingUsers">
+      Cargando usuarios desde el backend...
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Correo</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Registro</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let user of filteredUsers">
+            <td>
+              <div class="user-cell">
+                <div class="avatar">
+                  {{ user.nombre.charAt(0) }}
+                </div>
+
+                <div>
+                  <strong>{{ user.nombre }} {{ user.apellido }}</strong>
+                  <span>ID: {{ user.id }}</span>
+                </div>
+              </div>
+            </td>
+
+            <td>{{ user.correo }}</td>
+
+            <td>
+              <span class="role-badge" [class.admin]="user.rol === 'ADMIN'">
+                {{ user.rol }}
+              </span>
+            </td>
+
+            <td>
+              <span class="state-badge" [class.inactive]="user.estado === 'Inactivo'">
+                {{ user.estado }}
+              </span>
+            </td>
+
+            <td>{{ user.fechaRegistro }}</td>
+
+            <td>
+              <button
+                type="button"
+                class="table-btn"
+                (click)="desactivarUsuario(user)"
+                [disabled]="user.estado === 'Inactivo' || loadingActionId === user.id"
+              >
+                <ng-container *ngIf="user.estado === 'Activo'; else inactiveButton">
+                  {{ loadingActionId === user.id ? 'Inactivando...' : 'Inactivar' }}
+                </ng-container>
+
+                <ng-template #inactiveButton>
+                  Inactivo
+                </ng-template>
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="filteredUsers.length === 0 && !loadingUsers">
+            <td colspan="6" class="empty-table">
+              No se encontraron usuarios para el filtro seleccionado.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="panel-card activity-card">
+    <div class="card-header">
+      <div>
+        <h2>Actividad reciente</h2>
+        <p>Acciones registradas dentro del sistema.</p>
+      </div>
+
+      <span class="demo-badge">Logs API</span>
+    </div>
+
+    <div class="loading-box" *ngIf="loadingLogs">
+      Cargando actividad desde el backend...
+    </div>
+
+    <div class="activity-list" *ngIf="activityLogs.length > 0; else emptyLogs">
+      <div class="activity-item" *ngFor="let log of activityLogs">
+        <div class="activity-dot"></div>
+
+        <div>
+          <strong>{{ log.accion }}</strong>
+          <p>{{ log.usuario }} · {{ log.modulo }} · {{ log.fecha }}</p>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #emptyLogs>
+      <div class="empty-logs" *ngIf="!loadingLogs">
+        No hay actividad reciente registrada.
+      </div>
+    </ng-template>
+  </article>
+
+</section>

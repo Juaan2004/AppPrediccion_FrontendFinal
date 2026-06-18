@@ -1,1 +1,397 @@
-<p>vistas-frame1 works!</p>
+<section class="views-page">
+
+  <ng-container *ngIf="currentView === 'home'">
+
+    <div class="hero-card">
+      <div class="hero-content">
+        <div class="hero-text">
+          <span class="eyebrow">Módulo de Vistas</span>
+
+          <h1>Vistas comparativas personalizadas</h1>
+
+          <p>
+            Crea vistas para comparar información histórica e información predicha,
+            seleccionando distritos, año de análisis y tipo de comparación.
+          </p>
+
+          <button type="button" class="primary-btn" (click)="goToCreate()">
+            <span>＋</span>
+            Crear vista
+          </button>
+        </div>
+
+        <div class="hero-features">
+          <div class="feature-item">
+            <span>🔁</span>
+            <p>Histórico vs Predicho</p>
+          </div>
+
+          <div class="feature-item">
+            <span>📍</span>
+            <p>Filtros por distrito</p>
+          </div>
+
+          <div class="feature-item">
+            <span>📊</span>
+            <p>Resultados detallados</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="steps-strip">
+        <div class="step">
+          <strong>01</strong>
+          <p>Elige uno o más distritos de Lima Provincia.</p>
+        </div>
+
+        <div class="step">
+          <strong>02</strong>
+          <p>Selecciona el año de análisis.</p>
+        </div>
+
+        <div class="step">
+          <strong>03</strong>
+          <p>Genera la vista y revisa los resultados.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="error-box loading-box" *ngIf="loadingVistas">
+      Cargando vistas desde el backend...
+    </div>
+
+    <div class="error-box" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="section-header">
+      <div>
+        <h2>Vistas creadas</h2>
+        <p>Listado de vistas guardadas para análisis comparativo.</p>
+      </div>
+
+      <span class="count-badge">{{ savedVistas.length }} vistas</span>
+    </div>
+
+    <div class="views-list" *ngIf="savedVistas.length > 0; else emptyState">
+      <article class="vista-card" *ngFor="let vista of savedVistas">
+        <div class="vista-icon">🧩</div>
+
+        <div class="vista-info">
+          <div class="vista-title-row">
+            <h3>{{ vista.name }}</h3>
+
+            <span
+              class="status"
+              [class.inactive]="vista.status === 'Inactiva'"
+            >
+              {{ vista.status }}
+            </span>
+          </div>
+
+          <p>
+            {{ vista.comparisonType }} · Año {{ vista.year }}
+          </p>
+
+          <div class="district-chips">
+            <span *ngFor="let district of vista.districts.slice(0, 3)">
+              {{ district }}
+            </span>
+
+            <span *ngIf="vista.districts.length > 3">
+              +{{ vista.districts.length - 3 }} más
+            </span>
+          </div>
+        </div>
+
+        <div class="vista-actions">
+          <small>Creada: {{ vista.createdAt }}</small>
+
+          <button type="button" class="view-btn" (click)="verVista(vista)">
+            Ver vista
+          </button>
+
+          <button type="button" (click)="toggleStatus(vista)">
+            {{ vista.status === 'Activa' ? 'Inactivar' : 'Activar' }}
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <div class="empty-icon">🧩</div>
+        <h3>Aún no tienes vistas creadas</h3>
+        <p>
+          Crea una nueva vista para visualizar comparaciones personalizadas
+          entre datos históricos y predichos.
+        </p>
+
+        <button type="button" class="link-btn" (click)="goToCreate()">
+          Crear mi primera vista
+        </button>
+      </div>
+    </ng-template>
+
+  </ng-container>
+
+  <ng-container *ngIf="currentView === 'create'">
+
+    <div class="breadcrumb">
+      <button type="button" (click)="goToHome()">← Vistas</button>
+      <span>/</span>
+      <strong>Crear vista comparativa</strong>
+    </div>
+
+    <div class="form-card">
+      <div class="form-hero">
+        <div class="form-icon">🔁</div>
+
+        <div>
+          <h1>Crear vista comparativa</h1>
+          <p>Configura los parámetros para generar una vista de análisis.</p>
+        </div>
+      </div>
+
+      <div class="form-body">
+
+        <div class="field-group">
+          <label>
+            Nombre de la vista
+            <span>Obligatorio</span>
+          </label>
+
+          <input
+            type="text"
+            [(ngModel)]="vistaName"
+            placeholder="Ejemplo: Comparación distrital 2024"
+          />
+        </div>
+
+        <div class="field-group">
+          <label>
+            Tipo de comparación
+            <span>Obligatorio</span>
+          </label>
+
+          <div class="comparison-option active">
+            <div class="radio-dot"></div>
+
+            <div>
+              <strong>Información histórica vs información predicha</strong>
+              <p>
+                Compara datos registrados con valores estimados por el modelo XGBoost.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>
+            Distritos
+            <span>Obligatorio</span>
+          </label>
+
+          <p class="hint">
+            Puedes seleccionar uno o más distritos de Lima Provincia.
+          </p>
+
+          <div class="selected-districts" *ngIf="selectedDistricts.length > 0">
+            <span *ngFor="let district of selectedDistricts">
+              {{ district }}
+              <button type="button" (click)="removeDistrict(district)">×</button>
+            </span>
+          </div>
+
+          <div class="district-grid">
+            <button
+              type="button"
+              *ngFor="let district of districts"
+              [class.selected]="selectedDistricts.includes(district)"
+              (click)="toggleDistrict(district)"
+            >
+              {{ district }}
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>
+            Año de análisis
+            <span>Obligatorio</span>
+          </label>
+
+          <div class="year-options">
+            <button
+              type="button"
+              *ngFor="let year of years"
+              [class.selected]="selectedYear === year"
+              (click)="selectedYear = year"
+            >
+              {{ year }}
+            </button>
+          </div>
+        </div>
+
+        <div class="error-box" *ngIf="errorMessage">
+          {{ errorMessage }}
+        </div>
+
+        <div class="error-box loading-box" *ngIf="loading">
+          Creando vista en el backend...
+        </div>
+
+        <button
+          type="button"
+          class="submit-btn"
+          (click)="createVista()"
+          [disabled]="loading"
+        >
+          {{ loading ? 'Creando vista...' : 'Crear vista' }}
+        </button>
+
+        <p class="form-note">
+          La vista será registrada en el backend y quedará disponible para su consulta.
+        </p>
+
+      </div>
+    </div>
+
+  </ng-container>
+
+  <ng-container *ngIf="currentView === 'detail'">
+
+    <button type="button" class="back-btn" (click)="volverAListado()">
+      ← Volver a vistas
+    </button>
+
+    <div class="detail-header" *ngIf="selectedVista">
+      <div>
+        <span class="detail-badge">Vista generada</span>
+        <h2>{{ selectedVista.name }}</h2>
+        <p>{{ selectedVista.comparisonType }} · Año {{ selectedVista.year }}</p>
+      </div>
+
+      <div class="detail-status">
+        {{ selectedVista.status }}
+      </div>
+    </div>
+
+    <div class="error-box loading-box" *ngIf="loadingDetalle">
+      Cargando detalle de la vista desde el backend...
+    </div>
+
+    <div class="error-box" *ngIf="detalleError">
+      {{ detalleError }}
+    </div>
+
+    <ng-container *ngIf="selectedVistaDetalle && !loadingDetalle">
+
+      <div class="detail-kpis">
+        <div class="detail-kpi">
+          <span>Total real</span>
+          <strong>{{ formatCompact(totalRealDetalle) }} t</strong>
+        </div>
+
+        <div class="detail-kpi">
+          <span>Total predicho</span>
+          <strong>{{ formatCompact(totalPredichoDetalle) }} t</strong>
+        </div>
+
+        <div class="detail-kpi">
+          <span>Error promedio</span>
+          <strong>{{ formatNumber(errorPromedioDetalle) }}</strong>
+        </div>
+
+        <div class="detail-kpi">
+          <span>Registros</span>
+          <strong>{{ detalleRegistros.length }}</strong>
+        </div>
+      </div>
+
+      <div class="district-tags">
+        <span *ngFor="let distrito of selectedVistaDetalle.distritos">
+          {{ distrito }}
+        </span>
+      </div>
+
+      <div class="comparison-chart-card" *ngIf="detalleRegistros.length > 0">
+        <div class="detail-card-title">
+          <div>
+            <h3>Comparación visual</h3>
+            <p>Contraste entre residuos reales y valores predichos.</p>
+          </div>
+
+          <span>{{ detalleRegistros.length }} registros</span>
+        </div>
+
+        <div class="comparison-chart">
+          <div class="comparison-row" *ngFor="let item of detalleRegistros.slice(0, 8)">
+            <div class="comparison-label">
+              <strong>{{ item.nombreDistrito }}</strong>
+              <small>{{ item.anio }}</small>
+            </div>
+
+            <div class="comparison-bars">
+              <div class="mini-row">
+                <span>Real</span>
+                <div class="mini-track">
+                  <div
+                    class="mini-fill real"
+                    [style.width.%]="((item.cantidadResiduosReal || 0) / maxDetalleValue) * 100"
+                  ></div>
+                </div>
+                <b>{{ formatCompact(item.cantidadResiduosReal) }}</b>
+              </div>
+
+              <div class="mini-row">
+                <span>Pred.</span>
+                <div class="mini-track">
+                  <div
+                    class="mini-fill pred"
+                    [style.width.%]="((item.cantidadResiduosPred || 0) / maxDetalleValue) * 100"
+                  ></div>
+                </div>
+                <b>{{ formatCompact(item.cantidadResiduosPred) }}</b>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-table-card">
+        <h3>Resultados de la vista</h3>
+        <p>Detalle generado según los distritos asociados a la vista.</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Distrito</th>
+              <th>Año</th>
+              <th>Población</th>
+              <th>GPC</th>
+              <th>Real</th>
+              <th>Predicho</th>
+              <th>Error absoluto</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let item of detalleRegistros">
+              <td>{{ item.nombreDistrito }}</td>
+              <td>{{ item.anio }}</td>
+              <td>{{ formatNumber(item.poblacion) }}</td>
+              <td>{{ formatNumber(item.gpc) }}</td>
+              <td>{{ formatCompact(item.cantidadResiduosReal) }} t</td>
+              <td>{{ formatCompact(item.cantidadResiduosPred) }} t</td>
+              <td>{{ formatNumber(item.errorAbsoluto) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </ng-container>
+
+  </ng-container>
+
+</section>

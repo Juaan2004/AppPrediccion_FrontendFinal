@@ -1,1 +1,76 @@
-<p>navigation works!</p>
+<aside class="sidebar">
+
+  <div class="brand">
+    <div class="brand-icon">E</div>
+
+    <div>
+      <h2>EcoPredict</h2>
+      <p>Gestión predictiva</p>
+    </div>
+  </div>
+
+  <nav class="menu">
+
+    <a
+      routerLink="/predictions"
+      routerLinkActive="active"
+      class="menu-item"
+    >
+      <span class="icon">📊</span>
+      <span>Predicciones</span>
+    </a>
+
+    <a
+      routerLink="/vistas"
+      routerLinkActive="active"
+      class="menu-item"
+    >
+      <span class="icon">🧩</span>
+      <span>Vistas</span>
+    </a>
+
+    <a
+      routerLink="/simulator"
+      routerLinkActive="active"
+      class="menu-item"
+    >
+      <span class="icon">🧪</span>
+      <span>Simulador</span>
+    </a>
+
+    <a
+      routerLink="/historical"
+      routerLinkActive="active"
+      class="menu-item"
+    >
+      <span class="icon">📁</span>
+      <span>Histórico</span>
+    </a>
+
+    <a
+      routerLink="/admin"
+      routerLinkActive="active"
+      class="menu-item"
+    >
+      <span class="icon">⚙️</span>
+      <span>Herramientas</span>
+    </a>
+
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-box">
+      <div class="avatar">A</div>
+
+      <div>
+        <strong>Admin</strong>
+        <p>admin&#64;ecopredict.com</p>
+      </div>
+    </div>
+
+    <button class="logout-btn" type="button" (click)="logout()">
+      Cerrar sesión
+    </button>
+  </div>
+
+</aside>

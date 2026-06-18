@@ -1,11 +1,15 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-kpi-card',
-  imports: [],
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './kpi-card.component.html',
-  styleUrl: './kpi-card.component.scss'
+  styleUrls: ['./kpi-card.component.scss']
 })
-export class KpiCardComponent {
-
+export class KPICardComponent {
+  @Input() title: string = '';
+  @Input() value: number | string = '';
+  @Input() icon?: string;
 }

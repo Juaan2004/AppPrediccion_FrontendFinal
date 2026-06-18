@@ -1,11 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'app-filter-panel',
-  imports: [],
-  templateUrl: './filter-panel.component.html',
-  styleUrl: './filter-panel.component.scss'
+  selector: 'app-kpi-card',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './kpi-card.component.html',
+  styleUrls: ['./kpi-card.component.scss']
 })
-export class FilterPanelComponent {
-
+export class KPICardComponent {
+  @Input() title!: string;
+  @Input() value!: number;
 }

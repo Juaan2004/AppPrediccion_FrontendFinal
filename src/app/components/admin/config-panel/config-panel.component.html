@@ -1,0 +1,17 @@
+<h3>Configuración del Sistema</h3>
+
+<label>Umbral de residuos:</label>
+<input type="number" [(ngModel)]="settings.umbral" />
+
+<br><br>
+
+<label>Modelo activo:</label>
+<select [(ngModel)]="settings.modeloActivo">
+  <option>XGBoost</option>
+  <option>Random Forest</option>
+  <option>SVR</option>
+</select>
+
+<br><br>
+
+<button (click)="guardar()">Guardar</button>

@@ -1,0 +1,30 @@
+.card {
+  background: var(--card);
+  padding: 15px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.placeholder {
+  height: 120px;
+  background: #eef2ff;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+
+  button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--primary);
+    color: white;
+  }
+}

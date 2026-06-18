@@ -1,0 +1,17 @@
+<h3>Usuarios del Sistema</h3>
+
+<table border="1" width="100%">
+  <tr>
+    <th>ID</th>
+    <th>Nombre</th>
+    <th>Correo</th>
+    <th>Rol</th>
+  </tr>
+
+  <tr *ngFor="let u of users">
+    <td>{{ u.id }}</td>
+    <td>{{ u.nombre }}</td>
+    <td>{{ u.correo }}</td>
+    <td>{{ u.rol }}</td>
+  </tr>
+</table>

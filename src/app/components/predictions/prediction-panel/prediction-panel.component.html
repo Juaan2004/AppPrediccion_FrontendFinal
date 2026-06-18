@@ -1,1 +1,160 @@
-<p>prediction-panel works!</p>
+<section class="predictions-page">
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Módulo predictivo</span>
+      <h1>Predicciones de residuos sólidos</h1>
+      <p>
+        Consulta proyecciones generadas con el modelo XGBoost para la gestión de residuos en Lima Provincia.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <select [(ngModel)]="selectedDistrict">
+        <option *ngFor="let district of districts" [value]="district">
+          {{ district }}
+        </option>
+      </select>
+
+      <select [(ngModel)]="selectedYear">
+        <option *ngFor="let year of years" [ngValue]="year">
+          {{ year }}
+        </option>
+      </select>
+
+      <button type="button" (click)="generatePrediction()">
+        Generar predicción
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="panel-card">
+    Cargando predicciones desde el backend...
+  </div>
+
+  <div *ngIf="errorMessage" class="panel-card">
+    {{ errorMessage }}
+  </div>
+
+  <div class="kpi-grid" *ngIf="!loading && !errorMessage">
+    <article class="kpi-card" *ngFor="let kpi of kpis">
+      <div class="kpi-top">
+        <div class="kpi-icon">{{ kpi.icon }}</div>
+        <span>XGBoost</span>
+      </div>
+
+      <h3>{{ kpi.title }}</h3>
+      <strong>{{ kpi.value }}</strong>
+      <p>{{ kpi.detail }}</p>
+    </article>
+  </div>
+
+  <div class="content-grid" *ngIf="!loading && !errorMessage">
+
+    <article class="panel-card">
+      <div class="card-header">
+        <div>
+          <h2>Tendencia histórica y proyectada</h2>
+          <p>Evolución anual de residuos sólidos municipales.</p>
+        </div>
+        <span class="badge">2023 - 2024</span>
+      </div>
+
+      <div class="line-chart" *ngIf="trendData.length > 0">
+        <div
+          class="line-bar"
+          *ngFor="let item of trendData"
+          [style.height.%]="item.value"
+        >
+          <span>{{ item.value | number:'1.0-0' }}%</span>
+        </div>
+      </div>
+
+      <div class="chart-labels" *ngIf="trendData.length > 0">
+        <span *ngFor="let item of trendData">{{ item.year }}</span>
+      </div>
+
+      <p *ngIf="trendData.length === 0">
+        No hay información disponible para mostrar la tendencia.
+      </p>
+    </article>
+
+    <article class="panel-card">
+      <div class="card-header">
+        <div>
+          <h2>Comparación real vs predicho</h2>
+          <p>Contraste entre dato histórico y resultado del modelo.</p>
+        </div>
+        <span class="badge green">Modelo XGBoost</span>
+      </div>
+
+      <div class="comparison-chart" *ngIf="comparisonData.length > 0">
+        <div class="comparison-row" *ngFor="let item of comparisonData">
+          <span>{{ item.label }}</span>
+
+          <div class="progress-track">
+            <div class="progress-fill" [style.width.%]="item.value"></div>
+          </div>
+
+          <strong>{{ item.value | number:'1.0-0' }}%</strong>
+        </div>
+      </div>
+
+      <p *ngIf="comparisonData.length === 0">
+        No hay información disponible para comparar.
+      </p>
+
+      <div class="model-note">
+        <strong>Modelo activo:</strong>
+        XGBoost seleccionado como algoritmo principal del sistema.
+      </div>
+    </article>
+
+  </div>
+
+  <article class="panel-card table-card" *ngIf="!loading && !errorMessage">
+    <div class="card-header">
+      <div>
+        <h2>Resultados detallados</h2>
+        <p>Resumen de predicciones por distrito.</p>
+      </div>
+
+      <button class="secondary-btn" type="button">
+        Exportar
+      </button>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Distrito</th>
+            <th>Año</th>
+            <th>Dato real</th>
+            <th>Dato predicho</th>
+            <th>Confianza</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngIf="tableRows.length === 0">
+            <td colspan="5">
+              No hay datos disponibles para los filtros seleccionados.
+            </td>
+          </tr>
+
+          <tr *ngFor="let row of tableRows">
+            <td>{{ row.distrito }}</td>
+            <td>{{ row.anio }}</td>
+            <td>{{ row.real }}</td>
+            <td>{{ row.predicho }}</td>
+            <td>
+              <span class="confidence">{{ row.confianza }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+</section>

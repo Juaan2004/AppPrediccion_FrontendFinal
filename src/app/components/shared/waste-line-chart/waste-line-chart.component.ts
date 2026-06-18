@@ -1,11 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-waste-line-chart',
-  imports: [],
-  templateUrl: './waste-line-chart.component.html',
-  styleUrl: './waste-line-chart.component.scss'
+  standalone: true,
+  imports: [CommonModule],
+  template: `<div>Waste Line Chart placeholder</div>`
 })
 export class WasteLineChartComponent {
-
+  @Input() data: any[] = []; // <- esto permite [data]="wasteData"
 }

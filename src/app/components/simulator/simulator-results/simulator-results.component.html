@@ -1,1 +1,12 @@
-<p>simulator-results works!</p>
+<div class="simulator-results-container">
+  <div class="kpi-cards">
+    <div class="kpi-card" *ngFor="let kpi of kpis">
+      <p class="title">{{ kpi.title }}</p>
+      <p class="value">{{ kpi.value }}</p>
+    </div>
+  </div>
+
+  <div class="waste-chart">
+    <p>Waste Line Chart placeholder</p>
+  </div>
+</div>

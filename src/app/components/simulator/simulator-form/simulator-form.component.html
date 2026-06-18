@@ -1,1 +1,274 @@
-<p>simulator-form works!</p>
+<section class="simulator-page">
+
+  <div class="hero-card">
+    <div class="hero-text">
+      <div class="hero-icon">🧪</div>
+
+      <div>
+        <span class="eyebrow">Módulo de simulación</span>
+        <h1>Simulador de escenarios</h1>
+        <p>
+          Modifica parámetros como distrito, población, GPC y año para estimar la generación
+          futura de residuos sólidos usando el modelo XGBoost.
+        </p>
+      </div>
+    </div>
+
+    <div class="preview-card" *ngIf="previewWaste !== null">
+      <span>Vista previa</span>
+      <strong>{{ formatNumber(previewWaste) }}</strong>
+      <p>toneladas estimadas</p>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="card-header">
+      <div>
+        <h2>Ingreso de datos para simulación</h2>
+        <p>Completa los parámetros del escenario a evaluar.</p>
+      </div>
+
+      <span class="mode-badge">Conectado a API</span>
+    </div>
+
+    <div class="error-box loading-box" *ngIf="loadingDistricts">
+      Cargando distritos desde el backend...
+    </div>
+
+    <div class="form-grid">
+
+      <div class="field full">
+        <label>Distrito</label>
+
+        <select [(ngModel)]="selectedDistrict" (change)="onDistrictChange()">
+          <option value="">Seleccionar distrito...</option>
+          <option *ngFor="let district of districts" [value]="district">
+            {{ district }}
+          </option>
+        </select>
+
+        <p class="hint" *ngIf="selectedDistrict">
+          Se cargaron datos base para {{ selectedDistrict }}.
+        </p>
+      </div>
+
+      <div class="field">
+        <label>Población</label>
+
+        <input
+          type="number"
+          [(ngModel)]="population"
+          placeholder="Ej: 1162000"
+        />
+
+        <p class="hint">
+          Número de habitantes del distrito.
+        </p>
+      </div>
+
+      <div class="field">
+        <label>GPC — Generación per cápita</label>
+
+        <div class="input-with-unit">
+          <input
+            type="number"
+            [(ngModel)]="gpc"
+            min="0.1"
+            max="5"
+            step="0.001"
+            placeholder="Ej: 0.814"
+          />
+
+          <span>kg/hab/día</span>
+        </div>
+
+        <p class="hint">
+          Nivel actual: {{ getGpcLevel() }}
+        </p>
+      </div>
+
+      <div class="field full">
+        <label>Año de predicción</label>
+
+        <div class="year-options">
+          <button
+            type="button"
+            *ngFor="let year of predictionYears"
+            [class.selected]="selectedYear === year"
+            (click)="selectedYear = year"
+          >
+            {{ year }}
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="gpc-reference" *ngIf="gpc">
+      <div class="reference-top">
+        <span>GPC ingresada: {{ gpc }} kg/hab/día</span>
+        <strong>{{ getGpcLevel() }}</strong>
+      </div>
+
+      <div class="reference-bar">
+        <div
+          class="reference-fill"
+          [style.width.%]="gpc > 2 ? 100 : (gpc / 2) * 100"
+        ></div>
+      </div>
+
+      <div class="reference-labels">
+        <span>0.1</span>
+        <span>Promedio</span>
+        <span>2.0+</span>
+      </div>
+    </div>
+
+    <div class="error-box" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <button
+      type="button"
+      class="generate-btn"
+      (click)="generateSimulation()"
+      [disabled]="loading"
+    >
+      {{ loading ? 'Generando simulación...' : 'Generar simulación' }}
+    </button>
+
+    <p class="formula-note">
+      La simulación se envía al backend y el backend consulta el modelo XGBoost mediante la API Python.
+    </p>
+  </div>
+
+  <ng-container *ngIf="result">
+
+    <div class="success-card">
+      <div>
+        <strong>Simulación generada correctamente</strong>
+        <p>{{ result.district }} · Año {{ result.year }} · Modelo XGBoost</p>
+      </div>
+
+      <button type="button" (click)="resetSimulation()">
+        Nueva simulación
+      </button>
+    </div>
+
+    <div class="result-grid">
+
+      <article class="result-card highlight">
+        <div class="result-icon">⚡</div>
+        <span>Predicción estimada</span>
+        <strong>{{ formatShort(result.predictedWaste) }}</strong>
+        <p>toneladas / año</p>
+      </article>
+
+      <article class="result-card">
+        <div class="result-icon blue">🎯</div>
+        <span>Confianza estimada</span>
+        <strong>{{ result.confidence }}%</strong>
+        <p>referencia visual del modelo</p>
+      </article>
+
+      <article class="result-card">
+        <div class="result-icon green">📈</div>
+        <span>GPC ingresada</span>
+        <strong>{{ result.gpc }}</strong>
+        <p>kg / hab. / día</p>
+      </article>
+
+    </div>
+
+    <div class="interpretation-card">
+      <h2>Interpretación del resultado</h2>
+
+      <p>
+        Para el distrito de <strong>{{ result.district }}</strong>, con una población de
+        <strong>{{ formatNumber(result.population) }} habitantes</strong> y una GPC de
+        <strong>{{ result.gpc }} kg/hab/día</strong>, el modelo estima una generación de
+        <strong>{{ formatNumber(result.predictedWaste) }} toneladas</strong> de residuos sólidos
+        para el año <strong>{{ result.year }}</strong>.
+      </p>
+
+      <p>
+        En comparación con el dato base de
+        <strong>{{ formatNumber(result.currentWaste) }} toneladas</strong>, se obtiene una variación de
+        <strong [class.positive]="result.variation >= 0" [class.negative]="result.variation < 0">
+          {{ result.variation >= 0 ? '+' : '' }}{{ result.variation }}%
+        </strong>.
+      </p>
+    </div>
+
+    <div class="charts-grid">
+
+      <article class="chart-card">
+        <div class="chart-header">
+          <h2>Actual vs simulación</h2>
+          <p>Comparación entre residuos base y estimación del modelo.</p>
+        </div>
+
+        <div class="bar-comparison">
+          <div class="bar-row">
+            <span>Actual</span>
+            <div class="bar-track">
+              <div
+                class="bar-fill current"
+                [style.width.%]="getCurrentWidth()"
+              ></div>
+            </div>
+            <strong>{{ formatShort(result.currentWaste) }}</strong>
+          </div>
+
+          <div class="bar-row">
+            <span>Simulado</span>
+            <div class="bar-track">
+              <div
+                class="bar-fill predicted"
+                [style.width.%]="getPredictedWidth()"
+              ></div>
+            </div>
+            <strong>{{ formatShort(result.predictedWaste) }}</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-header">
+          <h2>Evolución generada</h2>
+          <p>Valores devueltos por el backend para la simulación.</p>
+        </div>
+
+        <div class="evolution-list" *ngIf="result.evolution.length > 0; else noEvolution">
+          <div class="evolution-row" *ngFor="let item of result.evolution">
+            <span>{{ item.year }}</span>
+
+            <div class="bar-track">
+              <div
+                class="bar-fill predicted"
+                [style.width.%]="(item.waste / getMaxChartValue()) * 100"
+              ></div>
+            </div>
+
+            <strong>{{ formatShort(item.waste) }}</strong>
+          </div>
+        </div>
+
+        <ng-template #noEvolution>
+          <div class="impact-box">
+            <div class="impact-value">
+              {{ getGpcLevel() }}
+            </div>
+
+            <p>
+              El modelo devolvió la predicción final para el año seleccionado.
+            </p>
+          </div>
+        </ng-template>
+      </article>
+
+    </div>
+
+  </ng-container>
+
+</section>
